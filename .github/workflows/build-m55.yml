@@ -1,0 +1,39 @@
+name: Build OneOS for M55
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Get OneOS and apply the M55 patch
+        run: |
+          git clone https://github.com/fahadalijaved/OneOS.git oneos
+          cd oneos
+          git checkout 6daa98e85bf55d714be6cb003bd05cd9009629a8
+          git apply ../m55.patch
+
+      - name: Build the guest manager
+        run: sh oneos/scripts/build-guest-manager.sh --debug
+
+      - name: Build the app
+        working-directory: oneos/app-android
+        run: ./gradlew --max-workers=3 :core:model:test :app:assembleFullDebug -Poneos.series=s25 -Poneos.a17OnA16=false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneOS-M55-apk
+          path: oneos/app-android/app/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
