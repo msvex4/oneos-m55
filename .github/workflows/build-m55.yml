@@ -10,7 +10,13 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      GH_PACKAGES_USER: ${{ github.repository_owner }}
+      GH_PACKAGES_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
     steps:
+      - name: Check the token
+        run: test -n "$GH_PACKAGES_TOKEN" || { echo "::error::Secret GH_PACKAGES_TOKEN is missing"; exit 1; }
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
