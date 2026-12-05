@@ -1,0 +1,154 @@
+diff --git a/app-android/app/src/full/assets/root/oneos_root.sh b/app-android/app/src/full/assets/root/oneos_root.sh
+index 7162be9..9927a81 100644
+--- a/app-android/app/src/full/assets/root/oneos_root.sh
++++ b/app-android/app/src/full/assets/root/oneos_root.sh
+@@ -295,6 +295,7 @@ profile_info() {
+         s-8450) echo "SM-S901 r0q SM8450 bar" ;;
+         s-plus-8450) echo "SM-S906 g0q SM8450 bar" ;;
+         m55s) echo "SM-M558 m55xq SM7450 bar" ;;
++        m55) echo "SM-M556 m55xq SM7450 bar" ;;
+         s-plus-9945) echo "SM-S926 e2s s5e9945 bar" ;;
+         s-ultra-8550-jp) echo "SCG20 SCG20 SM8550 bar" ;;
+         s-9925) echo "SM-S901 r0s s5e9925 bar" ;;
+@@ -836,6 +837,7 @@ profile_set() {
+         "s-8450 oxygenos16-cph2745") echo oxygen16 ;;
+         "s-plus-8450 oxygenos16-cph2745") echo oxygen16 ;;
+         "m55s oxygenos16-cph2745") echo oxygen16 ;;
++        "m55 oxygenos16-cph2745") echo oxygen16 ;;
+         "s-9945 nothingos5-metroid") echo nothing-f8u ;;
+         "s-9945 originos7-pd2609ma") echo originos ;;
+         "s-plus-9945 coloros17-findx9u-in-1105") echo x9u-in-1105-sultra ;;
+@@ -904,7 +906,7 @@ profile_set() {
+ # (oneui8test5: the A35 34c9856c on One UI 8 got the plain set; profile_set asks this list first), as
+ # Profiles.withOneUi95OnA16 offers it. A list, not rows of the table, so the table stays exactly what a normal build's
+ # app offers (StageAuditTest checks both).
+-A17_ON_A16_PROFILES="a06 a07-5g a24 a25 a33 a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g a34 a15 flip7-fe a55 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp m35 m36 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s10-fe-plus-wifi tab-s11 tab-s11-ultra tab-s11-ultra-5g tab-s12-ultra s-8450-jp s-8450-dcm s-ultra-8450-dcm"
++A17_ON_A16_PROFILES="a06 a07-5g a24 a25 a33 a53 e55 s-fe-9925 s-fe-8450 s-plus-9925 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450 m55s m55 s-9925 a16-mtk a15-5g flip8 a36 a27 s-8650 s-plus-8650 f7 s-ultra-8850 s-plus-8850 s-8850 s-8850-jp s-plus-9965 s-9965 s-ultra-8750 s-plus-8750 s-8750 s-8750-jp s-ultra-8650 s-8550 s-plus-8550 flip7 a56 a57 s-ultra-8550 flip6 s-9945 flip5 f6 f5 f4 a07 s-edge-8750 s-fe-9945 a26 a35 a54 a16-4g a16-s166 a17 a16 a17-5g a34 a15 flip7-fe a55 s25-fe s26-fe s-plus-9945 s-ultra-8550-jp s-8550-jp m35 m36 s-plus-8450 tab-s9-fe tab-s9-fe-5g tab-s9 tab-s9-ultra tab-s9-fe-plus tab-s10-fe tab-s10-fe-wifi tab-s10-fe-plus-wifi tab-s11 tab-s11-ultra tab-s11-ultra-5g tab-s12-ultra s-8450-jp s-8450-dcm s-ultra-8450-dcm"
+ # ColorOS 17 (Find X9 Ultra IN) on the S22s held on One UI 8 (0.5.51, owner): its One UI 8 set, as Profiles.withColorOsOnA16.
+ COLOROS_A16_PROFILES="s-9925 s-8450 s-plus-9925 s-plus-8450 s-ultra-9925 s-ultra-8450 s-ultra-8450-jp s-8450-jp s-8450-dcm s-ultra-8450-dcm"
+ a17_on_a16_set() { # <profile> <image>
+diff --git a/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/ApkSeries.kt b/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/ApkSeries.kt
+index eba6b66..3bc10c2 100644
+--- a/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/ApkSeries.kt
++++ b/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/ApkSeries.kt
+@@ -38,6 +38,8 @@ enum class ApkSeries(val id: String, val label: String, val profileIds: List<Str
+             Profiles.ID_A55, Profiles.ID_S25_FE, Profiles.ID_S_8450,
+             // 0.4.70: the Galaxy M55s (One UI 8.5).
+             Profiles.ID_M55S,
++            // Galaxy M55 5G: experimental.
++            Profiles.ID_M55,
+             // 0.4.74: the au Galaxy S22 Ultra (SCG14, One UI 8).
+             Profiles.ID_S_ULTRA_8450_JP,
+             // 0.4.83: the Galaxy S24+ with Exynos.
+diff --git a/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/Profiles.kt b/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/Profiles.kt
+index e0e04d4..199f0c8 100644
+--- a/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/Profiles.kt
++++ b/app-android/core/model/src/main/kotlin/com/fahadali/oneos/core/model/Profiles.kt
+@@ -155,6 +155,7 @@ object Profiles {
+     const val ID_S_8450 = "s-8450"
+     const val ID_S_PLUS_8450 = "s-plus-8450"
+     const val ID_M55S = "m55s"
++    const val ID_M55 = "m55"
+     const val ID_S_PLUS_9945 = "s-plus-9945"
+     const val ID_S_PLUS_8650 = "s-plus-8650"
+     const val ID_S_ULTRA_8550_JP = "s-ultra-8550-jp"
+@@ -1319,6 +1320,12 @@ object Profiles {
+      */
+     val M55S = withPixelOs(E55.copy(id = ID_M55S, label = "Galaxy M55s", modelPrefix = "SM-M558"))
+ 
++    /**
++     * Galaxy M55 5G (SM-M556E): an experimental local profile, never run on this model. The M55s's chip, codename
++     * and system (OxygenOS 16, untested). A phone with another model, codename or chip is not matched.
++     */
++    val M55 = withPixelOs(E55.copy(id = ID_M55, label = "Galaxy M55 5G", modelPrefix = "SM-M556"))
++
+     /**
+      * The au Galaxy S22 Ultra, from 0.4.74: findings of 2026-11-09 (SCG14, ro.product.device SCG14,
+      * vendor device b0q, SM8450, One UI 8). The S22 Ultra (Snapdragon)'s OxygenOS 16, untested.
+@@ -1522,6 +1529,7 @@ object Profiles {
+         A55, S25_FE, S_8450, M55S, S_ULTRA_8450_JP, S_PLUS_9945, S_ULTRA_8550_JP, S_9925, A16_MTK, S_8550_JP, M35, M36, A15_5G, S_PLUS_8650,
+         S26_FE, S_PLUS_8450, TAB_S9, TAB_S10_FE, TAB_S10_FE_WIFI, TAB_S10_FE_PLUS_WIFI, TAB_S12_ULTRA, TAB_S9_FE_PLUS, TAB_S9_FE, TAB_S9_FE_5G, TAB_S9_ULTRA, TAB_S11, TAB_S11_ULTRA, TAB_S11_ULTRA_5G,
+         S_8750_JP, S_8450_JP, S_8450_DCM, S_ULTRA_8450_DCM,
++        M55,
+     )
+ 
+     /**
+diff --git a/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/PlainTest.kt b/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/PlainTest.kt
+index ebafd93..ec1001a 100644
+--- a/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/PlainTest.kt
++++ b/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/PlainTest.kt
+@@ -135,7 +135,7 @@ class PlainTest {
+         // The phone list comes from the profiles: every name while they fit one line (0.4.28),
+         // the families once they do not (0.4.29, with the A57 and Z Flip5).
+         assertEquals(
+-            "OneOS works on 72 Galaxy phones and tablets so far: Z Fold, S, Z Flip, A, F, M and Tab models; the README lists them.",
++            "OneOS works on 73 Galaxy phones and tablets so far: Z Fold, S, Z Flip, A, F, M and Tab models; the README lists them.",
+             of(SwitchGates.ID_PROFILE, SwitchGates.R_PROFILE_NONE).line,
+         )
+         assertEquals("the Galaxy Z Fold (F8U), S26 Ultra and S25", Plain.phoneList(listOf(Profiles.F8U, Profiles.S_ULTRA_8850, Profiles.S_8750)))
+diff --git a/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/ProfilesTest.kt b/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/ProfilesTest.kt
+index 2d89aa4..3a0ea41 100644
+--- a/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/ProfilesTest.kt
++++ b/app-android/core/model/src/test/kotlin/com/fahadali/oneos/core/model/ProfilesTest.kt
+@@ -364,6 +364,8 @@ class ProfilesTest {
+                 Profiles.S_8750_JP,
+                 // 0.5.57: the au S22 (SCG13), the docomo S22 (SC-51C) and S22 Ultra (SC-52C).
+                 Profiles.S_8450_JP, Profiles.S_8450_DCM, Profiles.S_ULTRA_8450_DCM,
++                // The Galaxy M55 5G, experimental.
++                Profiles.M55,
+             ),
+             Profiles.BUILT_IN,
+         )
+@@ -547,6 +549,11 @@ class ProfilesTest {
+         assertNull(Profiles.resolve("SM-S901B", "r0s", "SM8450").profile)
+         assertNull(Profiles.resolve("SM-S901B", "r0q", "s5e9925").profile)
+         assertEquals(listOf(Profiles.S_ULTRA_8450.choices, Profiles.S_ULTRA_8450.notes), listOf(Profiles.S_8450.choices, Profiles.S_8450.notes))
++        // The Galaxy M55 5G (SM-M556E): its own profile, experimental and untested.
++        assertEquals(Profiles.M55, Profiles.resolve("SM-M556E", "m55xq", "SM7450").profile)
++        assertEquals(true, Profiles.M55.enabled)
++        assertEquals(true, Profiles.M55S.enabled)
++        assertEquals(true, Profiles.M55.choices.none { it.tested })
+         // 0.4.70: the Galaxy M55s (SM-M558B), the F55/E55's m55xq and SM7450 on One UI 8.5.
+         assertEquals(Profiles.M55S, Profiles.resolve("SM-M558B", "m55xq", "SM7450").profile)
+         assertEquals(Profiles.E55, Profiles.resolve("SM-E556B", "m55xq", "SM7450").profile)
+diff --git a/docs/devices.json b/docs/devices.json
+index 712ad66..382b44c 100644
+--- a/docs/devices.json
++++ b/docs/devices.json
+@@ -4482,6 +4482,24 @@
+           "tested": false
+         }
+       ]
++    },
++    {
++      "id": "m55",
++      "label": "Galaxy M55 5G",
++      "model": "SM-M556",
++      "codename": "m55xq",
++      "chip": "SM7450",
++      "form": "bar",
++      "enabled": true,
++      "disabledReason": null,
++      "systems": [
++        {
++          "image": "oxygenos16-cph2745",
++          "label": "OxygenOS 16, OnePlus CPH2745 build",
++          "set": "oxygen16",
++          "tested": false
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/docs/download-images.md b/docs/download-images.md
+index e4cedbf..d843e7e 100644
+--- a/docs/download-images.md
++++ b/docs/download-images.md
+@@ -406,6 +406,7 @@ Downloads: each system's own link below (the SourceForge mirror, resumable); all
+   - Galaxy S22 (au) (SCG13, SM8450), not tested yet
+   - Galaxy S22 (docomo) (SC-51C, SM8450), not tested yet
+   - Galaxy S22 Ultra (docomo) (SC-52C, SM8450), not tested yet
++  - Galaxy M55 5G (SM-M556, SM7450), not tested yet
+ 
+ ## ColorOS 17, OnePlus Pad 4 build
+ 
